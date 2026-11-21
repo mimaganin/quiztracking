@@ -34,7 +34,9 @@ router.get('/deploy', (req, res) => {
   // Mais tarde: preparar o registo de analytics desta instância
   console.log(`Deploy da instância de atividade: ${activityID}`);
 
-  res.json({ url: `${urlBase(req)}/quiztracking/deploy/${encodeURIComponent(activityID)}` });
+  // A Inven!RA espera o URL em texto simples (não JSON)
+  const url = `${urlBase(req)}/quiztracking/deploy/${encodeURIComponent(activityID)}`;
+  res.type('text/plain').send(url);
 });
 
 // 4. analytics_list_url -> lista de analytics disponíveis

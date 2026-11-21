@@ -50,7 +50,7 @@ O serviço fica disponível em `http://localhost:3000` (ou na porta definida em 
 |---|-----------------------|--------|----------------------------------------------|----------|
 | 1 | `config_url`          | GET    | `/quiztracking/configuracao.html`            | Página HTML com os campos de configuração |
 | 2 | `json_params_url`     | GET    | `/quiztracking/json-params`                  | Lista de parâmetros (JSON) |
-| 3 | `user_url`            | GET    | `/quiztracking/deploy?activityID=<id>`       | `{"url": "https://<host>/quiztracking/deploy/<activityID>"}` (400 se faltar `activityID`) |
+| 3 | `user_url`            | GET    | `/quiztracking/deploy?activityID=<id>`       | URL em texto simples: `https://<host>/quiztracking/deploy/<activityID>` (400 em JSON se faltar `activityID`) |
 | 4 | `analytics_list_url`  | GET    | `/quiztracking/lista-analytics`              | Lista de analytics quantitativos e qualitativos |
 | 5 | `analytics_url`       | POST   | `/quiztracking/analytics`                    | Analytics de 2 alunos de exemplo (400 se faltar `activityID`) |
 
