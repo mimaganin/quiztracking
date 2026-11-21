@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuizTracking - Configuração</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 16px; color: #222; }
+    .campo { margin-bottom: 16px; }
+    label { display: block; font-weight: bold; margin-bottom: 4px; }
+    input[type="text"], input[type="number"], textarea { width: 100%; max-width: 640px; padding: 6px; box-sizing: border-box; }
+    textarea { min-height: 80px; font-family: inherit; }
+    .ajuda { font-size: 0.85em; color: #666; margin-top: 2px; }
+    .checkbox label { display: inline; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <!-- Sem botão Guardar: é a Inven!RA que lê os valores pelos atributos "name" -->
+  <h2>QuizTracking - Configuração da atividade</h2>
+
+  <div class="campo">
+    <label for="titulo">Título</label>
+    <input type="text" id="titulo" name="titulo">
+    <div class="ajuda">Nome do quiz apresentado aos alunos.</div>
+  </div>
+
+  <div class="campo">
+    <label for="instrucoes">Instruções</label>
+    <textarea id="instrucoes" name="instrucoes"></textarea>
+    <div class="ajuda">Texto mostrado ao aluno antes de começar o quiz.</div>
+  </div>
+
+  <div class="campo">
+    <label for="questoes">Questões (JSON)</label>
+    <textarea id="questoes" name="questoes" rows="6" placeholder='[{"id":"q1","categoria":"acoplamento","enunciado":"Qual das opções reduz o acoplamento entre módulos?","opcoes":["Herança profunda","Interfaces","Variáveis globais","Chamadas encadeadas"],"correta":1}]'></textarea>
+    <div class="ajuda">Lista de questões em JSON. "correta" é o índice da opção certa (começa em 0).</div>
+  </div>
+
+  <div class="campo">
+    <label for="tempo_limite_min">Tempo limite (minutos)</label>
+    <input type="number" id="tempo_limite_min" name="tempo_limite_min" min="0" value="0">
+    <div class="ajuda">0 = sem limite de tempo.</div>
+  </div>
+
+  <div class="campo checkbox">
+    <input type="checkbox" id="ordem_aleatoria" name="ordem_aleatoria">
+    <label for="ordem_aleatoria">Ordem aleatória</label>
+    <div class="ajuda">Se ativo, as questões aparecem por ordem aleatória a cada aluno.</div>
+  </div>
+
+  <div class="campo checkbox">
+    <input type="checkbox" id="permitir_voltar_atras" name="permitir_voltar_atras">
+    <label for="permitir_voltar_atras">Permitir voltar atrás</label>
+    <div class="ajuda">Se ativo, o aluno pode regressar a questões anteriores.</div>
+  </div>
+</body>
+</html>

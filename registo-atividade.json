@@ -1,0 +1,8 @@
+{
+  "name": "QuizTracking",
+  "config_url": "https://quiztracking.onrender.com/quiztracking/configuracao.html",
+  "json_params_url": "https://quiztracking.onrender.com/quiztracking/json-params",
+  "user_url": "https://quiztracking.onrender.com/quiztracking/deploy",
+  "analytics_url": "https://quiztracking.onrender.com/quiztracking/analytics",
+  "analytics_list_url": "https://quiztracking.onrender.com/quiztracking/lista-analytics"
+}
