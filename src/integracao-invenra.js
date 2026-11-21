@@ -1,7 +1,9 @@
-// Componente "Integração Inven!RA" (porto pInvenRA):
-// os serviços que a Inven!RA chama no Activity Provider.
+// Componente "Integração Inven!RA" (porto pInvenRA)
+// Só rotas: recebe os pedidos da Inven!RA e delega nos componentes
+// Gestão de Atividades (IAtividades) e Cálculo de Analytics (ICalculo).
 const express = require('express');
-const { listaParametros, listaAnalytics, analyticsExemplo } = require('./dados-exemplo');
+const gestaoAtividades = require('./gestao-atividades');
+const calculoAnalytics = require('./calculo-analytics');
 
 const router = express.Router();
 
@@ -10,15 +12,18 @@ function urlBase(req) {
   return `${req.protocol}://${req.get('host')}`;
 }
 
-// 1. config_url -> GET /quiztracking/configuracao.html
-// Servido como ficheiro estático em server.js (pasta public/).
+// 1. config_url -> página de configuração
+router.get('/configuracao.html', (req, res) => {
+  res.sendFile(gestaoAtividades.formulario());
+});
 
 // 2. json_params_url -> lista de parâmetros de configuração
 router.get('/json-params', (req, res) => {
-  res.json(listaParametros);
+  res.json(gestaoAtividades.listaParametros());
 });
 
-// 3. user_url -> deploy de uma instância da atividade
+// 3. user_url (IDeploy) -> deploy de uma instância da atividade.
+// O URL devolvido é o mesmo serviço; o POST (Provide activity) entra depois.
 router.get('/deploy', (req, res) => {
   const activityID = req.query.activityID;
 
@@ -29,12 +34,12 @@ router.get('/deploy', (req, res) => {
   // Mais tarde: preparar o registo de analytics desta instância
   console.log(`Deploy da instância de atividade: ${activityID}`);
 
-  res.json({ url: `${urlBase(req)}/quiztracking/atividade/${activityID}` });
+  res.json({ url: `${urlBase(req)}/quiztracking/deploy/${encodeURIComponent(activityID)}` });
 });
 
 // 4. analytics_list_url -> lista de analytics disponíveis
 router.get('/lista-analytics', (req, res) => {
-  res.json(listaAnalytics);
+  res.json(calculoAnalytics.listaAnalytics());
 });
 
 // 5. analytics_url -> analytics de uma instância (dados de exemplo)
@@ -45,7 +50,7 @@ router.post('/analytics', (req, res) => {
     return res.status(400).json({ erro: 'Falta o activityID no corpo do pedido.' });
   }
 
-  res.json(analyticsExemplo(urlBase(req), activityID));
+  res.json(calculoAnalytics.calcular(activityID, urlBase(req)));
 });
 
 // Extra: página do percurso detalhado (para o link do analytics não dar erro)

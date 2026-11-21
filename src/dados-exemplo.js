@@ -1,4 +1,5 @@
-// Dados de exemplo FIXOS (ainda não há base de dados)
+// Dados de exemplo FIXOS (ainda não há base de dados).
+// Usado só pelos componentes Gestão de Atividades e Cálculo de Analytics.
 
 // Parâmetros de configuração da atividade (json_params_url)
 const listaParametros = [
@@ -33,6 +34,7 @@ const listaAnalytics = {
 // Analytics de exemplo de 2 alunos (analytics_url).
 // É uma função porque o URL do percurso depende do host e do activityID.
 function analyticsExemplo(baseUrl, activityID) {
+  const id = encodeURIComponent(activityID);
   return [
     {
       inveniraStdID: '1001',
@@ -50,7 +52,7 @@ function analyticsExemplo(baseUrl, activityID) {
       ],
       qualAnalytics: [
         { name: 'categorias_com_mais_erros', type: 'text/plain', value: 'lei_de_demeter, acoplamento' },
-        { name: 'percurso_detalhado', type: 'URL', value: `${baseUrl}/quiztracking/percurso/${activityID}/1001` }
+        { name: 'percurso_detalhado', type: 'URL', value: `${baseUrl}/quiztracking/percurso/${id}/1001` }
       ]
     },
     {
@@ -69,7 +71,7 @@ function analyticsExemplo(baseUrl, activityID) {
       ],
       qualAnalytics: [
         { name: 'categorias_com_mais_erros', type: 'text/plain', value: 'coesao, padroes_de_criacao' },
-        { name: 'percurso_detalhado', type: 'URL', value: `${baseUrl}/quiztracking/percurso/${activityID}/1002` }
+        { name: 'percurso_detalhado', type: 'URL', value: `${baseUrl}/quiztracking/percurso/${id}/1002` }
       ]
     }
   ];

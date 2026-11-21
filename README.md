@@ -11,11 +11,27 @@ Ainda não existe base de dados nem lógica real do quiz.
 
 ```
 server.js                  arranque do Express e montagem das rotas
-src/integracao-invenra.js  os 5 serviços da Inven!RA (componente "Integração Inven!RA" / porto pInvenRA)
-src/dados-exemplo.js       JSONs fixos (parâmetros, lista de analytics, analytics de exemplo)
+src/integracao-invenra.js  rotas dos 5 serviços da Inven!RA (porto pInvenRA)
+src/gestao-atividades.js   componente "Gestão de Atividades" (interface IAtividades)
+src/calculo-analytics.js   componente "Cálculo de Analytics" (interface ICalculo)
+src/dados-exemplo.js       JSONs fixos usados pelos dois componentes acima
 public/configuracao.html   página de configuração embutida pela Inven!RA
 registo-atividade.json     registo do Activity Provider com os 5 URLs
 ```
+
+## Correspondência com o diagrama de componentes
+
+| Diagrama (componente / interface)          | Código |
+|--------------------------------------------|--------|
+| Integração Inven!RA / porto pInvenRA       | `src/integracao-invenra.js` (rotas) |
+| config_url                                 | `GET /configuracao.html` → `gestaoAtividades.formulario()` |
+| json_params_url                            | `GET /json-params` → `gestaoAtividades.listaParametros()` |
+| IDeploy · GET + POST user_url              | `GET /deploy` (devolve `/quiztracking/deploy/<activityID>`); o POST fica para a próxima fase |
+| analytics_list_url                         | `GET /lista-analytics` → `calculoAnalytics.listaAnalytics()` |
+| analytics_url                              | `POST /analytics` → `calculoAnalytics.calcular()` |
+| Gestão de Atividades / IAtividades         | `src/gestao-atividades.js` (`formulario`, `listaParametros`, `criarAcesso`) |
+| Cálculo de Analytics / ICalculo            | `src/calculo-analytics.js` (`listaAnalytics`, `calcular`) |
+| Quiz, Registo de Eventos, Base de Dados    | Próximas fases (por agora os dados vêm de `src/dados-exemplo.js`) |
 
 ## Correr localmente
 
@@ -34,7 +50,7 @@ O serviço fica disponível em `http://localhost:3000` (ou na porta definida em 
 |---|-----------------------|--------|----------------------------------------------|----------|
 | 1 | `config_url`          | GET    | `/quiztracking/configuracao.html`            | Página HTML com os campos de configuração |
 | 2 | `json_params_url`     | GET    | `/quiztracking/json-params`                  | Lista de parâmetros (JSON) |
-| 3 | `user_url`            | GET    | `/quiztracking/deploy?activityID=<id>`       | `{"url": "..."}` de acesso dos alunos (400 se faltar `activityID`) |
+| 3 | `user_url`            | GET    | `/quiztracking/deploy?activityID=<id>`       | `{"url": "https://<host>/quiztracking/deploy/<activityID>"}` (400 se faltar `activityID`) |
 | 4 | `analytics_list_url`  | GET    | `/quiztracking/lista-analytics`              | Lista de analytics quantitativos e qualitativos |
 | 5 | `analytics_url`       | POST   | `/quiztracking/analytics`                    | Analytics de 2 alunos de exemplo (400 se faltar `activityID`) |
 
