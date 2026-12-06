@@ -52,16 +52,17 @@ bastava mudar um campo num só sítio para a configuração deixar de funcionar.
 |-------------------|------------------------------------------------|------------------|
 | (dados de entrada)| `src/configuracao/campos.js`                   | Lista única dos campos: `name`, `type`, rótulo, ajuda e atributos extra |
 | Builder           | (interface implícita)                          | Qualquer objeto com `adicionarCampo(campo)` e `obterResultado()` |
-| Director          | `src/configuracao/diretor.js`                  | `DiretorConfiguracao.construir(construtor)`: percorre os campos por ordem e chama `adicionarCampo`, no fim `obterResultado` |
+| Director          | `src/configuracao/diretor.js`                  | `DiretorConfiguracao.construir(construtor)`: percorre os campos por ordem e chama `adicionarCampo`; não devolve o produto |
 | ConcreteBuilder   | `src/configuracao/construtor-formulario.js`    | Gera o HTML: `text/plain` → `input`/`textarea`, `integer` → `number`, `boolean` → `checkbox` |
 | ConcreteBuilder   | `src/configuracao/construtor-parametros.js`    | Gera `[{ name, type }]` |
-| Client            | `src/gestao-atividades.js`                     | `formulario()` e `listaParametros()` criam o construtor e o diretor e pedem ao diretor para construir |
+| Client            | `src/gestao-atividades.js`                     | `formulario()` e `listaParametros()` criam o construtor e o diretor, pedem ao diretor para construir e obtêm o produto com `construtor.obterResultado()` |
 
 ```js
 function formulario() {
   const construtor = new ConstrutorFormulario();
   const diretor = new DiretorConfiguracao();
-  return diretor.construir(construtor);  // -> página HTML (config_url)
+  diretor.construir(construtor);
+  return construtor.obterResultado();  // -> página HTML (config_url)
 }
 ```
 

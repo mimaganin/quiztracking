@@ -10,14 +10,16 @@ const ConstrutorParametros = require('./configuracao/construtor-parametros');
 function formulario() {
   const construtor = new ConstrutorFormulario();
   const diretor = new DiretorConfiguracao();
-  return diretor.construir(construtor);
+  diretor.construir(construtor);
+  return construtor.obterResultado();
 }
 
 // Lista de parâmetros de configuração (json_params_url)
 function listaParametros() {
   const construtor = new ConstrutorParametros();
   const diretor = new DiretorConfiguracao();
-  return diretor.construir(construtor);
+  diretor.construir(construtor);
+  return construtor.obterResultado();
 }
 
 // Acesso de um aluno a uma instância (POST do user_url, "Provide activity")
