@@ -12,9 +12,9 @@ function urlBase(req) {
   return `${req.protocol}://${req.get('host')}`;
 }
 
-// 1. config_url -> página de configuração
+// 1. config_url -> página de configuração (HTML gerado pelo Builder)
 router.get('/configuracao.html', (req, res) => {
-  res.sendFile(gestaoAtividades.formulario());
+  res.type('html').send(gestaoAtividades.formulario());
 });
 
 // 2. json_params_url -> lista de parâmetros de configuração

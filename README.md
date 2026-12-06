@@ -14,8 +14,13 @@ server.js                  arranque do Express e montagem das rotas
 src/integracao-invenra.js  rotas dos 5 serviços da Inven!RA (porto pInvenRA)
 src/gestao-atividades.js   componente "Gestão de Atividades" (interface IAtividades)
 src/calculo-analytics.js   componente "Cálculo de Analytics" (interface ICalculo)
-src/dados-exemplo.js       JSONs fixos usados pelos dois componentes acima
-public/configuracao.html   página de configuração embutida pela Inven!RA
+src/dados-exemplo.js       JSONs fixos de analytics (usados pelo Cálculo de Analytics)
+src/configuracao/          padrão Builder da configuração da atividade (ver abaixo)
+  campos.js                  definição única dos 6 campos
+  construtor.js              interface Builder (passos de construção)
+  diretor.js                 Director: percorre os campos e chama o construtor
+  construtor-formulario.js   ConcreteBuilder -> página HTML (config_url)
+  construtor-parametros.js   ConcreteBuilder -> lista [{name, type}] (json_params_url)
 registo-atividade.json     registo do Activity Provider com os 5 URLs
 ```
 
@@ -31,7 +36,41 @@ registo-atividade.json     registo do Activity Provider com os 5 URLs
 | analytics_url                              | `POST /analytics` → `calculoAnalytics.calcular()` |
 | Gestão de Atividades / IAtividades         | `src/gestao-atividades.js` (`formulario`, `listaParametros`, `criarAcesso`) |
 | Cálculo de Analytics / ICalculo            | `src/calculo-analytics.js` (`listaAnalytics`, `calcular`) |
-| Quiz, Registo de Eventos, Base de Dados    | Próximas fases (por agora os dados vêm de `src/dados-exemplo.js`) |
+| Quiz, Registo de Eventos, Base de Dados    | Próximas fases (por agora os analytics vêm de `src/dados-exemplo.js`) |
+
+## Padrão de criação: Builder (GoF)
+
+**Problema.** Os 6 campos de configuração (`titulo`, `instrucoes`, `questoes`, `tempo_limite_min`,
+`ordem_aleatoria`, `permitir_voltar_atras`) existiam em dois sítios: no HTML estático do formulário
+e na lista de parâmetros do `json_params_url`. A Inven!RA lê os valores do formulário pelos atributos
+`name` usando os nomes dessa lista, por isso as duas representações têm de coincidir. Com a duplicação,
+bastava mudar um campo num só sítio para a configuração deixar de funcionar.
+
+**Solução.** O padrão Builder separa *o processo de construção* (que campos existem e por que ordem)
+*da representação* do resultado. O mesmo processo produz duas representações diferentes:
+
+| Papel no GoF      | Ficheiro                                       | Responsabilidade |
+|-------------------|------------------------------------------------|------------------|
+| (dados de entrada)| `src/configuracao/campos.js`                   | Lista única dos campos: `name`, `type`, rótulo, ajuda e atributos extra |
+| Builder           | `src/configuracao/construtor.js`               | Passos de construção: `reiniciar`, `adicionarTexto`, `adicionarInteiro`, `adicionarBooleano`, `obterResultado` |
+| Director          | `src/configuracao/diretor.js`                  | Percorre os campos por ordem e chama o passo que corresponde ao tipo |
+| ConcreteBuilder   | `src/configuracao/construtor-formulario.js`    | Gera o HTML: `text/plain` → `input`/`textarea`, `integer` → `number`, `boolean` → `checkbox` |
+| ConcreteBuilder   | `src/configuracao/construtor-parametros.js`    | Gera `[{ name, type }]` |
+| Client            | `src/gestao-atividades.js`                     | `formulario()` e `listaParametros()` escolhem o construtor e pedem ao Diretor para construir |
+
+```js
+const diretor = new Diretor(campos);
+diretor.construir(new ConstrutorFormulario());  // -> página HTML (config_url)
+diretor.construir(new ConstrutorParametros());  // -> [{ name, type }] (json_params_url)
+```
+
+**Consequências.**
+- Os nomes dos campos estão num só sítio: o formulário e a lista de parâmetros nunca ficam dessincronizados.
+- Acrescentar um campo = acrescentar um objeto em `campos.js`.
+- Acrescentar uma nova representação (ex.: valores por omissão para o Provide activity) = criar um novo
+  construtor, sem mexer no Diretor nem nos campos.
+- O `config_url` deixou de ser um ficheiro estático: a página é gerada a cada pedido
+  (o resultado é igual ao HTML que existia antes).
 
 ## Correr localmente
 

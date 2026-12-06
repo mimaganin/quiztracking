@@ -1,15 +1,6 @@
 // Dados de exemplo FIXOS (ainda não há base de dados).
-// Usado só pelos componentes Gestão de Atividades e Cálculo de Analytics.
-
-// Parâmetros de configuração da atividade (json_params_url)
-const listaParametros = [
-  { name: 'titulo', type: 'text/plain' },
-  { name: 'instrucoes', type: 'text/plain' },
-  { name: 'questoes', type: 'text/plain' },
-  { name: 'tempo_limite_min', type: 'integer' },
-  { name: 'ordem_aleatoria', type: 'boolean' },
-  { name: 'permitir_voltar_atras', type: 'boolean' }
-];
+// Usado só pelo componente Cálculo de Analytics.
+// (Os parâmetros de configuração vêm agora de src/configuracao/campos.js.)
 
 // Analytics disponíveis (analytics_list_url)
 const listaAnalytics = {
@@ -77,4 +68,4 @@ function analyticsExemplo(baseUrl, activityID) {
   ];
 }
 
-module.exports = { listaParametros, listaAnalytics, analyticsExemplo };
+module.exports = { listaAnalytics, analyticsExemplo };
