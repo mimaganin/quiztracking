@@ -1,8 +1,6 @@
 // Padrão Builder (GoF) - "ConcreteBuilder" do formulário.
 // Produto: a página HTML de configuração (config_url).
 // O atributo "name" de cada campo é o que a Inven!RA usa para ler os valores.
-const Construtor = require('./construtor');
-
 const inicioPagina = `<!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -28,36 +26,37 @@ const fimPagina = `</body>
 </html>
 `;
 
-class ConstrutorFormulario extends Construtor {
-  reiniciar() {
+class ConstrutorFormulario {
+  constructor() {
     this.blocos = [];
   }
 
-  // text/plain -> <input type="text"> ou <textarea> (se for multilinha)
-  adicionarTexto(campo) {
+  // Escolhe o controlo HTML conforme o tipo do campo
+  adicionarCampo(campo) {
     const atributos = `id="${campo.name}" name="${campo.name}"${extras(campo)}`;
-    const controlo = campo.multilinha
-      ? `<textarea ${atributos}></textarea>`
-      : `<input type="text" ${atributos}>`;
 
-    this.blocos.push(blocoNormal(campo, controlo));
-  }
-
-  // integer -> <input type="number">
-  adicionarInteiro(campo) {
-    const controlo = `<input type="number" id="${campo.name}" name="${campo.name}"${extras(campo)}>`;
-    this.blocos.push(blocoNormal(campo, controlo));
-  }
-
-  // boolean -> <input type="checkbox"> (a caixa aparece antes do rótulo)
-  adicionarBooleano(campo) {
-    this.blocos.push(`
+    switch (campo.type) {
+      case 'boolean':
+        // A caixa aparece antes do rótulo
+        this.blocos.push(`
   <div class="campo checkbox">
-    <input type="checkbox" id="${campo.name}" name="${campo.name}"${extras(campo)}>
+    <input type="checkbox" ${atributos}>
     <label for="${campo.name}">${escaparTexto(campo.rotulo)}</label>
     <div class="ajuda">${escaparTexto(campo.ajuda)}</div>
   </div>
 `);
+        break;
+      case 'integer':
+        this.blocos.push(blocoNormal(campo, `<input type="number" ${atributos}>`));
+        break;
+      case 'text/plain':
+        this.blocos.push(blocoNormal(campo, campo.multilinha
+          ? `<textarea ${atributos}></textarea>`
+          : `<input type="text" ${atributos}>`));
+        break;
+      default:
+        throw new Error(`Tipo de campo desconhecido: ${campo.type}`);
+    }
   }
 
   obterResultado() {

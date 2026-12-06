@@ -1,33 +1,15 @@
 // Padrão Builder (GoF) - "Director".
-// Conhece a receita: percorre os campos por ordem e, para cada um,
-// chama o passo do construtor que corresponde ao seu tipo.
+// Conhece a receita: percorre os campos por ordem e entrega cada um ao construtor.
 // Não sabe nada de HTML nem de JSON: isso é com cada construtor.
-class Diretor {
-  constructor(campos) {
-    this.campos = campos;
-  }
+const campos = require('./campos');
 
+class DiretorConfiguracao {
   construir(construtor) {
-    construtor.reiniciar();
-
-    for (const campo of this.campos) {
-      switch (campo.type) {
-        case 'text/plain':
-          construtor.adicionarTexto(campo);
-          break;
-        case 'integer':
-          construtor.adicionarInteiro(campo);
-          break;
-        case 'boolean':
-          construtor.adicionarBooleano(campo);
-          break;
-        default:
-          throw new Error(`Tipo de campo desconhecido: ${campo.type}`);
-      }
+    for (const campo of campos) {
+      construtor.adicionarCampo(campo);
     }
-
     return construtor.obterResultado();
   }
 }
 
-module.exports = Diretor;
+module.exports = DiretorConfiguracao;

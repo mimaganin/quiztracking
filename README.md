@@ -17,8 +17,7 @@ src/calculo-analytics.js   componente "Cálculo de Analytics" (interface ICalcul
 src/dados-exemplo.js       JSONs fixos de analytics (usados pelo Cálculo de Analytics)
 src/configuracao/          padrão Builder da configuração da atividade (ver abaixo)
   campos.js                  definição única dos 6 campos
-  construtor.js              interface Builder (passos de construção)
-  diretor.js                 Director: percorre os campos e chama o construtor
+  diretor.js                 DiretorConfiguracao: percorre os campos e chama o construtor
   construtor-formulario.js   ConcreteBuilder -> página HTML (config_url)
   construtor-parametros.js   ConcreteBuilder -> lista [{name, type}] (json_params_url)
 registo-atividade.json     registo do Activity Provider com os 5 URLs
@@ -52,23 +51,25 @@ bastava mudar um campo num só sítio para a configuração deixar de funcionar.
 | Papel no GoF      | Ficheiro                                       | Responsabilidade |
 |-------------------|------------------------------------------------|------------------|
 | (dados de entrada)| `src/configuracao/campos.js`                   | Lista única dos campos: `name`, `type`, rótulo, ajuda e atributos extra |
-| Builder           | `src/configuracao/construtor.js`               | Passos de construção: `reiniciar`, `adicionarTexto`, `adicionarInteiro`, `adicionarBooleano`, `obterResultado` |
-| Director          | `src/configuracao/diretor.js`                  | Percorre os campos por ordem e chama o passo que corresponde ao tipo |
+| Builder           | (interface implícita)                          | Qualquer objeto com `adicionarCampo(campo)` e `obterResultado()` |
+| Director          | `src/configuracao/diretor.js`                  | `DiretorConfiguracao.construir(construtor)`: percorre os campos por ordem e chama `adicionarCampo`, no fim `obterResultado` |
 | ConcreteBuilder   | `src/configuracao/construtor-formulario.js`    | Gera o HTML: `text/plain` → `input`/`textarea`, `integer` → `number`, `boolean` → `checkbox` |
 | ConcreteBuilder   | `src/configuracao/construtor-parametros.js`    | Gera `[{ name, type }]` |
-| Client            | `src/gestao-atividades.js`                     | `formulario()` e `listaParametros()` escolhem o construtor e pedem ao Diretor para construir |
+| Client            | `src/gestao-atividades.js`                     | `formulario()` e `listaParametros()` criam o construtor e o diretor e pedem ao diretor para construir |
 
 ```js
-const diretor = new Diretor(campos);
-diretor.construir(new ConstrutorFormulario());  // -> página HTML (config_url)
-diretor.construir(new ConstrutorParametros());  // -> [{ name, type }] (json_params_url)
+function formulario() {
+  const construtor = new ConstrutorFormulario();
+  const diretor = new DiretorConfiguracao();
+  return diretor.construir(construtor);  // -> página HTML (config_url)
+}
 ```
 
 **Consequências.**
 - Os nomes dos campos estão num só sítio: o formulário e a lista de parâmetros nunca ficam dessincronizados.
 - Acrescentar um campo = acrescentar um objeto em `campos.js`.
 - Acrescentar uma nova representação (ex.: valores por omissão para o Provide activity) = criar um novo
-  construtor, sem mexer no Diretor nem nos campos.
+  construtor com `adicionarCampo` e `obterResultado`, sem mexer no diretor nem nos campos.
 - O `config_url` deixou de ser um ficheiro estático: a página é gerada a cada pedido
   (o resultado é igual ao HTML que existia antes).
 
