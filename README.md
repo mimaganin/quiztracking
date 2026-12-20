@@ -14,7 +14,10 @@ server.js                  arranque do Express e montagem das rotas
 src/integracao-invenra.js  rotas dos 5 serviços da Inven!RA (porto pInvenRA)
 src/gestao-atividades.js   componente "Gestão de Atividades" (interface IAtividades)
 src/calculo-analytics.js   componente "Cálculo de Analytics" (interface ICalculo)
-src/dados-exemplo.js       JSONs fixos de analytics (usados pelo Cálculo de Analytics)
+src/dados-exemplo.js       questões e respostas de exemplo de 2 alunos (usadas pelo Cálculo de Analytics)
+src/analytics/             padrão Composite das analytics (ver abaixo)
+  questao.js                 Questao (folha): uma questão com a resposta do aluno
+  grupo.js                   Grupo (composto): uma categoria ou o questionário inteiro
 src/configuracao/          padrão Builder da configuração da atividade (ver abaixo)
   campos.js                  definição única dos 6 campos
   diretor.js                 DiretorConfiguracao: percorre os campos e chama o construtor
@@ -35,7 +38,8 @@ registo-atividade.json     registo do Activity Provider com os 5 URLs
 | analytics_url                              | `POST /analytics` → `calculoAnalytics.calcular()` |
 | Gestão de Atividades / IAtividades         | `src/gestao-atividades.js` (`formulario`, `listaParametros`, `criarAcesso`) |
 | Cálculo de Analytics / ICalculo            | `src/calculo-analytics.js` (`listaAnalytics`, `calcular`) |
-| Quiz, Registo de Eventos, Base de Dados    | Próximas fases (por agora os analytics vêm de `src/dados-exemplo.js`) |
+| Cálculo de Analytics (estrutura interna)   | `src/analytics/` (Composite: `Questao`, `Grupo`) |
+| Quiz, Registo de Eventos, Base de Dados    | Próximas fases (por agora as respostas vêm de `src/dados-exemplo.js`) |
 
 ## Padrão de criação: Builder (GoF)
 
@@ -74,6 +78,30 @@ function formulario() {
 - O `config_url` deixou de ser um ficheiro estático: a página é gerada a cada pedido
   (o resultado é igual ao HTML que existia antes).
 
+## Padrão de estrutura: Composite (GoF)
+
+**Problema.** As analytics eram números fixos, escritos à mão em `dados-exemplo.js`, incluindo o
+desempenho por tema (`categorias_com_mais_erros`). Para as calcular, as mesmas contas (acertos, tempo,
+trocas de opção) são precisas a vários níveis: por questão, por categoria e para o questionário inteiro.
+
+**Solução.** O questionário é organizado como uma árvore: questionário → categorias → questões.
+Todos os elementos respondem às mesmas perguntas, por isso quem calcula não precisa de saber
+se está a falar com uma questão ou com um grupo.
+
+| Papel no GoF | Ficheiro | Responsabilidade |
+|--------------|----------|------------------|
+| Component    | (interface implícita) | `totalQuestoes`, `respondidas`, `acertos`, `tempoSeg`, `trocasDeOpcao`, `questoesComTroca` |
+| Leaf         | `src/analytics/questao.js` | Responde a partir da resposta do aluno a essa questão |
+| Composite    | `src/analytics/grupo.js` | Guarda filhos (questões ou outros grupos) e soma o que eles respondem |
+| Client       | `src/calculo-analytics.js` | Monta a árvore a partir das categorias das questões e pede os valores à raiz ou a cada categoria |
+
+**Consequências.**
+- As analytics passam a ser calculadas a partir das respostas (os valores de exemplo mantêm-se iguais).
+- Nova analytic `desempenho_por_categoria` (ex.: `acoplamento: 2/3, coesao: 2/2`), para o professor ver o desempenho por tema.
+- Subcategorias ou secções no futuro = mais um nível de `Grupo`, sem mudar o cálculo.
+- Contra: mais duas classes; as analytics da sessão (saídas do ecrã, etc.) não pertencem a nenhuma questão e ficam fora da árvore.
+- Padrão considerado e não aplicado: Facade nas rotas, porque há uma só porta de entrada (a Inven!RA) e as rotas só chamam 2 componentes; a fachada só reencaminharia chamadas.
+
 ## Correr localmente
 
 Requisitos: Node.js 18 ou superior.
@@ -93,7 +121,7 @@ O serviço fica disponível em `http://localhost:3000` (ou na porta definida em 
 | 2 | `json_params_url`     | GET    | `/quiztracking/json-params`                  | Lista de parâmetros (JSON) |
 | 3 | `user_url`            | GET    | `/quiztracking/deploy?activityID=<id>`       | URL em texto simples: `https://<host>/quiztracking/deploy/<activityID>` (400 em JSON se faltar `activityID`) |
 | 4 | `analytics_list_url`  | GET    | `/quiztracking/lista-analytics`              | Lista de analytics quantitativos e qualitativos |
-| 5 | `analytics_url`       | POST   | `/quiztracking/analytics`                    | Analytics de 2 alunos de exemplo (400 se faltar `activityID`) |
+| 5 | `analytics_url`       | POST   | `/quiztracking/analytics`                    | Analytics de 2 alunos de exemplo, calculadas com o Composite (400 se faltar `activityID`) |
 
 Extra: `GET /quiztracking/percurso/:activityID/:stdID` devolve uma página simples (destino do analytic `percurso_detalhado`).
 

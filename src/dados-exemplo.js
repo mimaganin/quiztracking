@@ -1,6 +1,7 @@
-// Dados de exemplo FIXOS (ainda não há base de dados).
+// Dados de exemplo FIXOS (ainda não há base de dados nem Provide activity).
 // Usado só pelo componente Cálculo de Analytics.
-// (Os parâmetros de configuração vêm agora de src/configuracao/campos.js.)
+// Agora guardam as RESPOSTAS dos alunos (o que o Registo de Eventos vai guardar),
+// e não os resultados já prontos: os resultados são calculados com o Composite.
 
 // Analytics disponíveis (analytics_list_url)
 const listaAnalytics = {
@@ -18,54 +19,59 @@ const listaAnalytics = {
   ],
   qualAnalytics: [
     { name: 'categorias_com_mais_erros', type: 'text/plain' },
+    { name: 'desempenho_por_categoria', type: 'text/plain' },
     { name: 'percurso_detalhado', type: 'URL' }
   ]
 };
 
-// Analytics de exemplo de 2 alunos (analytics_url).
-// É uma função porque o URL do percurso depende do host e do activityID.
-function analyticsExemplo(baseUrl, activityID) {
-  const id = encodeURIComponent(activityID);
-  return [
-    {
-      inveniraStdID: '1001',
-      quantAnalytics: [
-        { name: 'concluiu', type: 'boolean', value: true },
-        { name: 'acertos', type: 'integer', value: 7 },
-        { name: 'percentagem_acertos', type: 'integer', value: 70 },
-        { name: 'tempo_total_seg', type: 'integer', value: 612 },
-        { name: 'tempo_medio_questao_seg', type: 'integer', value: 61 },
-        { name: 'trocas_de_opcao', type: 'integer', value: 5 },
-        { name: 'questoes_com_troca_de_opcao', type: 'integer', value: 3 },
-        { name: 'saidas_do_ecra', type: 'integer', value: 1 },
-        { name: 'tempo_fora_do_ecra_seg', type: 'integer', value: 24 },
-        { name: 'respostas_fora_de_ordem', type: 'integer', value: 2 }
-      ],
-      qualAnalytics: [
-        { name: 'categorias_com_mais_erros', type: 'text/plain', value: 'lei_de_demeter, acoplamento' },
-        { name: 'percurso_detalhado', type: 'URL', value: `${baseUrl}/quiztracking/percurso/${id}/1001` }
-      ]
-    },
-    {
-      inveniraStdID: '1002',
-      quantAnalytics: [
-        { name: 'concluiu', type: 'boolean', value: false },
-        { name: 'acertos', type: 'integer', value: 4 },
-        { name: 'percentagem_acertos', type: 'integer', value: 40 },
-        { name: 'tempo_total_seg', type: 'integer', value: 480 },
-        { name: 'tempo_medio_questao_seg', type: 'integer', value: 80 },
-        { name: 'trocas_de_opcao', type: 'integer', value: 9 },
-        { name: 'questoes_com_troca_de_opcao', type: 'integer', value: 5 },
-        { name: 'saidas_do_ecra', type: 'integer', value: 3 },
-        { name: 'tempo_fora_do_ecra_seg', type: 'integer', value: 95 },
-        { name: 'respostas_fora_de_ordem', type: 'integer', value: 0 }
-      ],
-      qualAnalytics: [
-        { name: 'categorias_com_mais_erros', type: 'text/plain', value: 'coesao, padroes_de_criacao' },
-        { name: 'percurso_detalhado', type: 'URL', value: `${baseUrl}/quiztracking/percurso/${id}/1002` }
-      ]
-    }
-  ];
-}
+// Questões de exemplo (formato do parâmetro "questoes", sem enunciado e opções).
+// Cada questão tem uma categoria (tema).
+const questoesExemplo = [
+  { id: 'q1', categoria: 'acoplamento' },
+  { id: 'q2', categoria: 'acoplamento' },
+  { id: 'q3', categoria: 'acoplamento' },
+  { id: 'q4', categoria: 'coesao' },
+  { id: 'q5', categoria: 'coesao' },
+  { id: 'q6', categoria: 'lei_de_demeter' },
+  { id: 'q7', categoria: 'lei_de_demeter' },
+  { id: 'q8', categoria: 'padroes_de_criacao' },
+  { id: 'q9', categoria: 'padroes_de_criacao' },
+  { id: 'q10', categoria: 'padroes_de_criacao' }
+];
 
-module.exports = { listaAnalytics, analyticsExemplo };
+// Sessões de exemplo de 2 alunos.
+// "sessao": dados do quiz inteiro (não pertencem a nenhuma questão).
+// "respostas": uma entrada por questão respondida (tempo em segundos, nº de trocas de opção).
+const alunosExemplo = [
+  {
+    inveniraStdID: '1001',
+    sessao: { concluiu: true, saidasDoEcra: 1, tempoForaSeg: 24, foraDeOrdem: 2 },
+    respostas: {
+      q1: { acertou: true, tempoSeg: 55, trocas: 0 },
+      q2: { acertou: false, tempoSeg: 70, trocas: 2 },
+      q3: { acertou: true, tempoSeg: 48, trocas: 0 },
+      q4: { acertou: true, tempoSeg: 52, trocas: 0 },
+      q5: { acertou: true, tempoSeg: 60, trocas: 1 },
+      q6: { acertou: false, tempoSeg: 81, trocas: 2 },
+      q7: { acertou: false, tempoSeg: 75, trocas: 0 },
+      q8: { acertou: true, tempoSeg: 58, trocas: 0 },
+      q9: { acertou: true, tempoSeg: 54, trocas: 0 },
+      q10: { acertou: true, tempoSeg: 59, trocas: 0 }
+    }
+  },
+  {
+    // Não terminou: respondeu só às 6 primeiras questões
+    inveniraStdID: '1002',
+    sessao: { concluiu: false, saidasDoEcra: 3, tempoForaSeg: 95, foraDeOrdem: 0 },
+    respostas: {
+      q1: { acertou: true, tempoSeg: 70, trocas: 1 },
+      q2: { acertou: true, tempoSeg: 85, trocas: 3 },
+      q3: { acertou: false, tempoSeg: 90, trocas: 2 },
+      q4: { acertou: false, tempoSeg: 75, trocas: 2 },
+      q5: { acertou: true, tempoSeg: 80, trocas: 1 },
+      q6: { acertou: true, tempoSeg: 80, trocas: 0 }
+    }
+  }
+];
+
+module.exports = { listaAnalytics, questoesExemplo, alunosExemplo };
