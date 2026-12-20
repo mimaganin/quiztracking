@@ -96,7 +96,7 @@ se está a falar com uma questão ou com um grupo.
 | Client       | `src/calculo-analytics.js` | Monta a árvore a partir das categorias das questões e pede os valores à raiz ou a cada categoria |
 
 **Consequências.**
-- As analytics passam a ser calculadas a partir das respostas (os valores de exemplo mantêm-se iguais).
+- As analytics passam a ser calculadas a partir das respostas. As quantitativas mantêm os valores de exemplo do Tópico 4; `categorias_com_mais_erros` muda porque deixou de ser escrita à mão (questões sem resposta não contam como erro).
 - Nova analytic `desempenho_por_categoria` (ex.: `acoplamento: 2/3, coesao: 2/2`), para o professor ver o desempenho por tema.
 - Subcategorias ou secções no futuro = mais um nível de `Grupo`, sem mudar o cálculo.
 - Contra: mais duas classes; as analytics da sessão (saídas do ecrã, etc.) não pertencem a nenhuma questão e ficam fora da árvore.
